@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interns Tracker – Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    body { background-color: #f9fafb; }
+    .nav-link {
+      @apply text-gray-700 font-medium relative transition duration-300;
+    }
+    .nav-link::after {
+      content: '';
+      @apply absolute left-0 bottom-[-4px] w-0 h-[2px] bg-blue-600 transition-all duration-300;
+    }
+    .nav-link:hover {
+      @apply text-blue-600;
+    }
+    .nav-link:hover::after {
+      @apply w-full;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow-md p-4 sticky top-0 z-50">
+    <div class="flex items-center justify-between max-w-6xl mx-auto relative">
+      <!-- Left: Title -->
+      <h1 class="text-2xl font-bold text-blue-600">Interns Tracker</h1>
+
+      <!-- Center: Navigation -->
+      <div class="hidden md:flex gap-8 absolute left-1/2 transform -translate-x-1/2">
+        <a href="dashboard.html" class="nav-link">Home</a>
+        <a href="manual.html" class="nav-link">Manual Log</a>
+      </div>
+
+      <!-- Right: Logout + Mobile Menu Button -->
+      <div class="flex items-center gap-4">
+        <button onclick="logout()" class="nav-link text-red-600 hover:text-red-700 flex items-center gap-1">
+          <i data-feather="log-out"></i> Logout
+        </button>
+        <button id="menuBtn" class="md:hidden text-gray-700 hover:text-blue-600"><i data-feather="menu"></i></button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu (only Home + Manual Log) -->
+    <div id="mobileMenu" class="hidden md:hidden mt-4 space-y-2 px-2 text-center">
+      <a href="dashboard.html" class="block nav-link">Home</a>
+      <a href="manual.html" class="block nav-link">Manual Log</a>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="flex-grow max-w-5xl mx-auto p-6 space-y-6">
+    <!-- Stats -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+      <h2 class="text-lg font-semibold mb-4 text-gray-700">Your Progress</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+        <div class="p-4 bg-blue-50 rounded-lg shadow-sm">
+          <p class="text-sm text-gray-500">Total Hours</p>
+          <p id="totalHours" class="text-2xl font-bold text-blue-600">0</p>
+        </div>
+        <div class="p-4 bg-green-50 rounded-lg shadow-sm">
+          <p class="text-sm text-gray-500">Sessions</p>
+          <p id="totalSessions" class="text-2xl font-bold text-green-600">0</p>
+        </div>
+        <div class="p-4 bg-yellow-50 rounded-lg shadow-sm">
+          <p class="text-sm text-gray-500">Goal Progress</p>
+          <p id="goalPercent" class="text-2xl font-bold text-yellow-600">0%</p>
+        </div>
+      </div>
+      <div class="mt-6">
+        <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+          <div id="goalBar" class="bg-blue-600 h-4 rounded-full transition-all duration-700 ease-out" style="width:0%"></div>
+        </div>
+        <p class="text-sm text-gray-600 mt-2">
+          Goal: <input id="goalTargetInput" type="number" min="1" class="border rounded p-1 w-20 text-center" value="200" onchange="updateGoal()"> hours
+        </p>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="bg-white shadow-md rounded-lg p-6 text-center">
+      <div class="mb-4 flex justify-center gap-2">
+        <button onclick="showChart('daily')" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Daily</button>
+        <button onclick="showChart('weekly')" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">Weekly</button>
+        <button onclick="showChart('monthly')" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600">Monthly</button>
+      </div>
+      <div id="dailyChartContainer"><canvas id="dailyChart" height="120"></canvas></div>
+      <div id="weeklyChartContainer" class="hidden"><canvas id="weeklyChart" height="120"></canvas></div>
+      <div id="monthlyChartContainer" class="hidden"><canvas id="monthlyChart" height="120"></canvas></div>
+    </div>
+
+    <!-- Export -->
+    <div class="bg-white shadow-md rounded-lg p-6 text-center flex flex-wrap gap-3 justify-center">
+      <button onclick="downloadReport()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 flex items-center gap-2"><i data-feather="download"></i> CSV</button>
+      <button onclick="downloadPDF()" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 flex items-center gap-2"><i data-feather="file-text"></i> PDF</button>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    feather.replace();
+    document.getElementById("menuBtn").addEventListener("click", () => {
+      document.getElementById("mobileMenu").classList.toggle("hidden");
+    });
+  </script>
+</body>
+</html>

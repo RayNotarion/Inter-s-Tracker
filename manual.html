@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interns Tracker – Manual Log</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    body { background-color: #f9fafb; }
+    .nav-link {
+      @apply text-gray-700 font-medium relative transition duration-300;
+    }
+    .nav-link::after {
+      content: '';
+      @apply absolute left-0 bottom-[-4px] w-0 h-[2px] bg-green-600 transition-all duration-300;
+    }
+    .nav-link:hover {
+      @apply text-green-600;
+    }
+    .nav-link:hover::after {
+      @apply w-full;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow-md p-4 sticky top-0 z-50">
+    <div class="flex items-center justify-between max-w-6xl mx-auto relative">
+      <h1 class="text-2xl font-bold text-green-600">Interns Tracker</h1>
+
+      <!-- Center Nav -->
+      <div class="hidden md:flex gap-8 absolute left-1/2 transform -translate-x-1/2">
+        <a href="dashboard.html" class="nav-link">Home</a>
+        <a href="manual.html" class="nav-link">Manual Log</a>
+      </div>
+
+      <!-- Right -->
+      <div class="flex items-center gap-4">
+        <button onclick="logout()" class="nav-link text-red-600 hover:text-red-700 flex items-center gap-1">
+          <i data-feather="log-out"></i> Logout
+        </button>
+        <button id="menuBtn" class="md:hidden text-gray-700 hover:text-green-600">
+          <i data-feather="menu"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden mt-4 space-y-2 px-2 text-center">
+      <a href="dashboard.html" class="block nav-link">Home</a>
+      <a href="manual.html" class="block nav-link">Manual Log</a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="flex-grow max-w-4xl mx-auto p-6 space-y-6">
+    <!-- Add Entry -->
+    <div class="bg-white shadow-lg rounded-lg p-6">
+      <h2 class="text-lg font-semibold mb-4 text-gray-700">Add Manual Entry</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Date</label>
+          <input id="logDate" type="date" class="w-full border rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Hours</label>
+          <input id="logHours" type="number" min="0" placeholder="e.g. 5" class="w-full border rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Minutes</label>
+          <input id="logMinutes" type="number" min="0" max="59" placeholder="e.g. 30" class="w-full border rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Upload Image</label>
+          <input id="logImage" type="file" accept="image/*" class="w-full border rounded-lg p-2">
+        </div>
+      </div>
+      <div class="mt-4">
+        <label class="block text-sm font-medium text-gray-600 mb-1">Note</label>
+        <textarea id="logNote" rows="3" placeholder="Write something..." class="w-full border rounded-lg p-3"></textarea>
+      </div>
+      <button onclick="saveManualEntry()" class="mt-4 w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 flex items-center justify-center gap-2">
+        <i data-feather="plus-circle"></i> Save Entry
+      </button>
+    </div>
+
+    <!-- Entries -->
+    <div class="bg-white shadow-lg rounded-lg p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-semibold text-gray-700">Your Entries</h2>
+        <button onclick="deleteAllEntries()" 
+          class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 flex items-center gap-2">
+          <i data-feather="trash-2"></i> Delete All
+        </button>
+      </div>
+      <div id="entriesList" class="space-y-4 max-h-[500px] overflow-y-auto pr-2"></div>
+    </div>
+
+    <!-- Export -->
+    <div class="bg-white shadow-lg rounded-lg p-6 text-center flex flex-wrap gap-3 justify-center">
+      <button onclick="downloadReport()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 flex items-center gap-2"><i data-feather="download"></i> CSV</button>
+      <button onclick="downloadPDF()" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 flex items-center gap-2"><i data-feather="file-text"></i> PDF</button>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    feather.replace();
+    document.getElementById("menuBtn").addEventListener("click", () => {
+      document.getElementById("mobileMenu").classList.toggle("hidden");
+    });
+  </script>
+</body>
+</html>

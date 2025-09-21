@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interns Tracker – Register</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body { background: linear-gradient(to right, #d1fae5, #bfdbfe); }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center px-4">
+  <div class="bg-white shadow-xl rounded-xl p-8 w-full max-w-md">
+    <h1 class="text-3xl font-bold mb-6 text-center text-green-600">Create Account</h1>
+    <input id="regUser" type="text" placeholder="Username" class="border rounded-lg w-full p-3 mb-4 focus:ring-2 focus:ring-green-400">
+    <input id="regPass" type="password" placeholder="Password" class="border rounded-lg w-full p-3 mb-6 focus:ring-2 focus:ring-green-400">
+    <button onclick="register()" class="bg-green-600 text-white w-full p-3 rounded-lg hover:bg-green-700">Register</button>
+    <p class="mt-6 text-sm text-center text-gray-600">Already have an account? 
+      <a href="index.html" class="text-blue-600 font-medium hover:underline">Login here</a>
+    </p>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
