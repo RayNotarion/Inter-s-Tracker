@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About – Interns Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: {
+            primary: '#4f46e5',
+            secondary: '#6366f1'
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+</head>
+
+<body class="font-inter bg-gray-50 text-gray-800">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-gray-900">Interns<span class="text-primary">Tracker</span></h1>
+
+      <nav class="hidden md:flex space-x-8">
+        <a href="index.html" class="hover:text-primary transition">Home</a>
+        <a href="about.html" class="text-primary font-semibold border-b-2 border-primary pb-1">About</a>
+        <a href="login.html" class="hover:text-primary transition">Login</a>
+      </nav>
+
+      <button id="menu-toggle" class="md:hidden text-2xl ml-4 text-gray-700">☰</button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden flex flex-col space-y-3 bg-white px-6 py-4 md:hidden shadow">
+      <a href="index.html" class="hover:text-primary">Home</a>
+      <a href="about.html" class="hover:text-primary">About</a>
+      <a href="login.html" class="bg-primary text-white text-center py-2 rounded-md hover:bg-secondary transition">Login</a>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="text-center py-20 bg-gradient-to-br from-primary to-secondary text-white" data-aos="fade-up">
+    <h2 class="text-4xl md:text-5xl font-bold mb-4">About Interns Tracker</h2>
+    <p class="max-w-3xl mx-auto text-indigo-100 text-lg">Your all-in-one tool to document, monitor, and visualize your internship growth.</p>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section class="py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-6 text-center">
+      <h3 class="text-3xl font-bold text-gray-800 mb-12" data-aos="fade-up">How to Use Interns Tracker</h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <!-- Step 1 -->
+        <div class="bg-gray-50 rounded-xl shadow-md p-8 hover:shadow-lg transition" data-aos="fade-up" data-aos-delay="100">
+          <div class="text-5xl mb-4">🧭</div>
+          <h4 class="text-xl font-semibold mb-2 text-primary">1. Sign In</h4>
+          <p class="text-gray-600">Start by logging in to your Interns Tracker account using your provided credentials or sign up for a new one.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-gray-50 rounded-xl shadow-md p-8 hover:shadow-lg transition" data-aos="fade-up" data-aos-delay="200">
+          <div class="text-5xl mb-4">📝</div>
+          <h4 class="text-xl font-semibold mb-2 text-primary">2. Record Daily Logs</h4>
+          <p class="text-gray-600">Write about your daily tasks, experiences, or lessons learned during your internship. Each entry helps track your growth.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-gray-50 rounded-xl shadow-md p-8 hover:shadow-lg transition" data-aos="fade-up" data-aos-delay="300">
+          <div class="text-5xl mb-4">🎯</div>
+          <h4 class="text-xl font-semibold mb-2 text-primary">3. Set and Update Goals</h4>
+          <p class="text-gray-600">Create specific goals and update them regularly to measure your professional improvement and productivity.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mt-12">
+        <!-- Step 4 -->
+        <div class="bg-gray-50 rounded-xl shadow-md p-8 hover:shadow-lg transition" data-aos="fade-up" data-aos-delay="400">
+          <div class="text-5xl mb-4">📊</div>
+          <h4 class="text-xl font-semibold mb-2 text-primary">4. Monitor Your Progress</h4>
+          <p class="text-gray-600">View progress charts that summarize your daily efforts, total time logged, and goal achievements.</p>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="bg-gray-50 rounded-xl shadow-md p-8 hover:shadow-lg transition" data-aos="fade-up" data-aos-delay="500">
+          <div class="text-5xl mb-4">💬</div>
+          <h4 class="text-xl font-semibold mb-2 text-primary">5. Reflect and Improve</h4>
+          <p class="text-gray-600">Use your logs as reflection tools to identify strengths, areas for improvement, and track your learning journey.</p>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="bg-gray-50 rounded-xl shadow-md p-8 hover:shadow-lg transition" data-aos="fade-up" data-aos-delay="600">
+          <div class="text-5xl mb-4">🚀</div>
+          <h4 class="text-xl font-semibold mb-2 text-primary">6. Export and Share</h4>
+          <p class="text-gray-600">Download your progress report or daily log summary for submission or personal records.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PURPOSE ===== -->
+  <section class="bg-gray-50 py-20">
+    <div class="max-w-6xl mx-auto px-6 md:flex items-center gap-12">
+      <div class="flex-1" data-aos="fade-right">
+        <h3 class="text-3xl font-bold text-gray-800 mb-4">Why We Built Interns Tracker</h3>
+        <p class="text-gray-600 mb-4 leading-relaxed">
+          Interns Tracker was designed to help students and interns document their experiences in an organized, meaningful way. 
+          Instead of scattered notes, everything is centralized — logs, goals, and insights.
+        </p>
+        <p class="text-gray-600 leading-relaxed">
+          By reflecting daily and monitoring progress, you gain better self-awareness, accountability, 
+          and a structured record of your internship journey — valuable for both personal growth and evaluation.
+        </p>
+      </div>
+      <div class="flex-1 mt-10 md:mt-0" data-aos="fade-left">
+        <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80" 
+             alt="Intern collaboration" class="rounded-xl shadow-lg">
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section class="bg-indigo-600 text-white py-16 text-center">
+    <h2 class="text-3xl font-bold mb-4">Start Tracking Your Internship Today</h2>
+    <p class="mb-6 text-indigo-100">It only takes a few minutes to set up your first log and begin your growth journey.</p>
+    <a href="login.html" class="bg-white text-indigo-700 font-semibold px-6 py-3 rounded-lg hover:bg-indigo-100 transition">
+      Get Started
+    </a>
+  </section>
+
+  <script>
+    const menuToggle = document.getElementById("menu-toggle");
+    const mobileMenu = document.getElementById("mobile-menu");
+    menuToggle.addEventListener("click", () => {
+      mobileMenu.classList.toggle("hidden");
+    });
+
+    AOS.init({ duration: 800, easing: 'ease-in-out', once: false });
+  </script>
+</body>
+</html>

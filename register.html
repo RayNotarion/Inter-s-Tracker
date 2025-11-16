@@ -1,25 +1,117 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Interns Tracker – Register</title>
+
+  <!-- Tailwind -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SweetAlert2 (only once, globally) -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <style>
-    body { background: linear-gradient(to right, #d1fae5, #bfdbfe); }
-  </style>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: {
+            primary: '#4f46e5',
+            secondary: '#6366f1',
+          },
+        },
+      },
+    };
+  </script>
 </head>
-<body class="min-h-screen flex items-center justify-center px-4">
-  <div class="bg-white shadow-xl rounded-xl p-8 w-full max-w-md">
-    <h1 class="text-3xl font-bold mb-6 text-center text-green-600">Create Account</h1>
-    <input id="regUser" type="text" placeholder="Username" class="border rounded-lg w-full p-3 mb-4 focus:ring-2 focus:ring-green-400">
-    <input id="regPass" type="password" placeholder="Password" class="border rounded-lg w-full p-3 mb-6 focus:ring-2 focus:ring-green-400">
-    <button onclick="register()" class="bg-green-600 text-white w-full p-3 rounded-lg hover:bg-green-700">Register</button>
-    <p class="mt-6 text-sm text-center text-gray-600">Already have an account? 
-      <a href="index.html" class="text-blue-600 font-medium hover:underline">Login here</a>
+
+<body class="font-inter bg-gradient-to-br from-primary to-secondary min-h-screen flex items-center justify-center px-4">
+  <div class="bg-white/90 backdrop-blur-sm shadow-xl rounded-2xl p-8 w-full max-w-md">
+    <h1 class="text-3xl font-extrabold mb-2 text-center text-primary">
+      Create <span class="text-secondary">Account</span>
+    </h1>
+    <p class="text-center text-gray-500 mb-8">Join Interns Tracker and start your journey today.</p>
+
+    <input id="regUser" type="text" placeholder="Username"
+      class="border border-gray-300 rounded-lg w-full p-3 mb-4 focus:ring-2 focus:ring-primary focus:outline-none">
+
+    <input id="regPass" type="password" placeholder="Password"
+      class="border border-gray-300 rounded-lg w-full p-3 mb-4 focus:ring-2 focus:ring-primary focus:outline-none">
+
+    <input id="regConfirm" type="password" placeholder="Confirm Password"
+      class="border border-gray-300 rounded-lg w-full p-3 mb-6 focus:ring-2 focus:ring-primary focus:outline-none">
+
+    <button onclick="register()"
+      class="bg-primary hover:bg-secondary text-white font-medium w-full p-3 rounded-lg shadow-md transition">
+      Register
+    </button>
+
+    <p class="mt-6 text-sm text-center text-gray-600">
+      Already have an account?
+      <a href="login.html" class="text-primary font-medium hover:underline">Login here</a>
     </p>
   </div>
-  <script src="script.js"></script>
+
+  <!-- Feather icons (optional) -->
+  <script src="https://unpkg.com/feather-icons"></script>
+
+  <!-- ✅ Firebase + logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+    import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+
+    // Make SweetAlert2 available inside this module
+    const Swal = window.Swal;
+
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBJRXVMCmctwNz7NUcryhEqID5b62mU-XQ",
+  authDomain: "intern-tracker-ddcc6.firebaseapp.com",
+  databaseURL: "https://intern-tracker-ddcc6-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "intern-tracker-ddcc6",
+  storageBucket: "intern-tracker-ddcc6.firebasestorage.app",
+  messagingSenderId: "933618712763",
+  appId: "1:933618712763:web:bafa3c3eb3b6a047a2699e",
+  measurementId: "G-6ELT3KK65X"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // ===== Register =====
+    window.register = async function () {
+      const user = document.getElementById('regUser')?.value.trim();
+      const pass = document.getElementById('regPass')?.value.trim();
+      const confirm = document.getElementById('regConfirm')?.value.trim();
+
+      if (!user || !pass || !confirm) {
+        Swal.fire("Error", "Please fill all fields.", "error");
+        return;
+      }
+
+      if (pass !== confirm) {
+        Swal.fire("Error", "Passwords do not match.", "error");
+        return;
+      }
+
+      try {
+        const userRef = ref(db, 'users/' + user);
+        const snapshot = await get(userRef);
+        if (snapshot.exists()) {
+          Swal.fire("Error", "Username already taken.", "error");
+          return;
+        }
+
+        await set(userRef, { username: user, password: pass });
+        Swal.fire("Success", "Account created! You can now login.", "success")
+          .then(() => (window.location.href = "login.html"));
+      } catch (err) {
+        console.error(err);
+        Swal.fire("Error", "Something went wrong: " + err.message, "error");
+      }
+    };
+  </script>
 </body>
 </html>

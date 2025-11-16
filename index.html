@@ -1,22 +1,154 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interns Tracker – Login</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interns Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: {
+            primary: '#4f46e5',
+            secondary: '#6366f1'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- ✅ AOS (Animate On Scroll) -->
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
 </head>
-<body class="bg-gradient-to-r from-blue-50 to-blue-100 min-h-screen flex items-center justify-center">
-  <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-md">
-    <h1 class="text-2xl font-bold mb-6 text-center text-gray-800">Interns Tracker</h1>
-    <input id="loginUser" type="text" placeholder="Username" class="border rounded-lg w-full p-3 mb-4 focus:ring-2 focus:ring-blue-400">
-    <input id="loginPass" type="password" placeholder="Password" class="border rounded-lg w-full p-3 mb-6 focus:ring-2 focus:ring-blue-400">
-    <button onclick="login()" class="bg-blue-600 text-white w-full p-3 rounded-lg hover:bg-blue-700 transition">Login</button>
-    <p class="mt-6 text-sm text-center text-gray-600">No account? 
-      <a href="register.html" class="text-blue-600 font-medium hover:underline">Register here</a>
+
+<body class="font-inter bg-gray-50 text-gray-800">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-gray-900">Interns<span class="text-primary">Tracker</span></h1>
+
+      <nav class="hidden md:flex space-x-8">
+        <a href="#home" class="hover:text-primary transition">Home</a>
+        <a href="#features" class="hover:text-primary transition">Features</a>
+        <a href="#goals" class="hover:text-primary transition">Goals</a>
+        <a href="about.html" class="hover:text-primary transition">About</a>
+      </nav>
+
+      <a href="login.html" class="bg-primary text-white px-4 py-2 rounded-md hover:bg-secondary transition">
+        Login
+      </a>
+
+      <button id="menu-toggle" class="md:hidden text-2xl ml-4 text-gray-700">☰</button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden flex flex-col space-y-3 bg-white px-6 py-4 md:hidden shadow">
+      <a href="#home" class="hover:text-primary">Home</a>
+      <a href="#features" class="hover:text-primary">Features</a>
+      <a href="#goals" class="hover:text-primary">Goals</a>
+      <a href="about.html" class="hover:text-primary">About</a>
+      <a href="login.html" class="bg-primary text-white text-center py-2 rounded-md hover:bg-secondary transition">Login</a>
+    </div>
+  </header>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section id="home" class="flex flex-col items-center justify-center text-center min-h-[85vh] px-6 bg-gradient-to-br from-primary to-secondary text-white" data-aos="fade-up">
+    <h2 class="text-4xl md:text-5xl font-bold leading-snug mb-4" data-aos="fade-up" data-aos-delay="100">
+      Reflect. Track. Grow.
+    </h2>
+    <p class="max-w-2xl text-lg mb-6 opacity-90" data-aos="fade-up" data-aos-delay="200">
+      Record your daily experiences, update your goals, and visualize your progress — all in one place.
     </p>
-  </div>
-  <script src="script.js"></script>
+    <a href="login.html" class="bg-white text-primary font-semibold px-6 py-3 rounded-lg hover:bg-indigo-100 transition" data-aos="fade-up" data-aos-delay="300">
+      Start Tracking Now
+    </a>
+  </section>
+
+  <!-- ===== FEATURES SECTION ===== -->
+  <section id="features" class="py-20 bg-gray-50">
+    <div class="max-w-6xl mx-auto px-6 text-center">
+      <h2 class="text-3xl font-bold mb-12 text-gray-800" data-aos="fade-up">Everything You Need for Growth</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div class="bg-white shadow-lg rounded-xl p-8 hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="100">
+          <h3 class="text-xl font-semibold mb-3">📝 Daily Logs</h3>
+          <p class="text-gray-600">Document your internship experiences every day to reflect on your journey.</p>
+        </div>
+
+        <div class="bg-white shadow-lg rounded-xl p-8 hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="200">
+          <h3 class="text-xl font-semibold mb-3">🎯 Goal Tracking</h3>
+          <p class="text-gray-600">Set, update, and monitor your goals as you grow professionally.</p>
+        </div>
+
+        <div class="bg-white shadow-lg rounded-xl p-8 hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="300">
+          <h3 class="text-xl font-semibold mb-3">📈 Progress Insights</h3>
+          <p class="text-gray-600">Visualize your weekly and monthly progress through reports and summaries.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GOALS SECTION ===== -->
+  <section id="goals" class="py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-6 text-center">
+      <h2 class="text-3xl font-bold mb-8 text-gray-800" data-aos="fade-up">Stay on Track with Your Goals</h2>
+      <p class="max-w-3xl mx-auto text-gray-600 mb-10" data-aos="fade-up" data-aos-delay="100">
+        Set personal goals for your internship, update them as you improve, and see your achievements grow.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="p-6 border border-gray-200 rounded-xl hover:shadow-md transition" data-aos="fade-up" data-aos-delay="100">
+          <h3 class="text-lg font-semibold mb-2 text-primary">Set Clear Objectives</h3>
+          <p class="text-gray-600">Define your short-term and long-term goals to stay focused on your growth.</p>
+        </div>
+        <div class="p-6 border border-gray-200 rounded-xl hover:shadow-md transition" data-aos="fade-up" data-aos-delay="200">
+          <h3 class="text-lg font-semibold mb-2 text-primary">Update Regularly</h3>
+          <p class="text-gray-600">Keep your goals up-to-date as you make progress throughout your internship.</p>
+        </div>
+        <div class="p-6 border border-gray-200 rounded-xl hover:shadow-md transition" data-aos="fade-up" data-aos-delay="300">
+          <h3 class="text-lg font-semibold mb-2 text-primary">See Your Progress</h3>
+          <p class="text-gray-600">View completion percentages and track milestones visually in your dashboard.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA SECTION ===== -->
+  <section id="start" class="bg-indigo-600 text-white py-16 text-center">
+    <h2 class="text-3xl font-bold mb-4">Ready to start your internship journey?</h2>
+    <p class="mb-6 text-indigo-100">Log your experiences, track your goals, and grow every day.</p>
+    <a href="login.html" class="bg-white text-indigo-700 font-semibold px-6 py-3 rounded-lg hover:bg-indigo-100 transition">
+      Get Started
+    </a>
+  </section>
+
+
+  <!-- ===== SCRIPT ===== -->
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById("menu-toggle");
+    const mobileMenu = document.getElementById("mobile-menu");
+    menuToggle.addEventListener("click", () => {
+      mobileMenu.classList.toggle("hidden");
+    });
+
+    // Initialize AOS animations
+    AOS.init({
+      duration: 800,
+      easing: 'ease-in-out',
+      once: false, // 👈 re-animate on scroll back
+    });
+  </script>
+
 </body>
 </html>

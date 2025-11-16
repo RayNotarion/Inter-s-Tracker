@@ -1,116 +1,638 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Interns Tracker – Dashboard</title>
+
+  <!-- Tailwind -->
   <script src="https://cdn.tailwindcss.com"></script>
+<!-- ✅ Add this CDN just before your <script type="module"> -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-populate/browser/xlsx-populate.min.js"></script>
+
+
+  <!-- Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://unpkg.com/feather-icons"></script>
-  <style>
-    body { background-color: #f9fafb; }
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: { primary: '#4f46e5', secondary: '#6366f1' },
+        },
+      },
+    };
+  </script>
+
+ <style>
+    body {
+      background-color: #f9fafb;
+      font-family: 'Inter', sans-serif;
+    }
+
+    
+
+    /* ✅ Mobile menu smooth transition */
+    #mobileMenu {
+      transition: all 0.25s ease-in-out;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+
+        /* ✅ Base link styles */
+  .nav-link {
+    color: #374151;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .nav-link:hover {
+    color: #4f46e5; /* primary */
+    text-shadow: 0 0 6px rgba(79, 70, 229, 0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ✅ Logout button (red version, no underline) */
+  .logout-btn {
+    color: #dc2626;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .logout-btn:hover {
+    color: #b91c1c; /* darker red */
+    text-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ✅ Active page link highlight (optional) */
+  .nav-link.active {
+    color: #4f46e5;
+    text-shadow: 0 0 6px rgba(79, 70, 229, 0.4);
+  }
+
+  /* ✅ Brand hover effect */
+  h1:hover {
+    text-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+  }
+    }
+
     .nav-link {
-      @apply text-gray-700 font-medium relative transition duration-300;
-    }
-    .nav-link::after {
-      content: '';
-      @apply absolute left-0 bottom-[-4px] w-0 h-[2px] bg-blue-600 transition-all duration-300;
-    }
-    .nav-link:hover {
-      @apply text-blue-600;
-    }
-    .nav-link:hover::after {
-      @apply w-full;
-    }
+    color: #374151;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .nav-link:hover {
+    color: #4f46e5; /* primary */
+    text-shadow: 0 0 6px rgba(79, 70, 229, 0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ✅ Logout button (red version, no underline) */
+  .logout-btn {
+    color: #dc2626;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .logout-btn:hover {
+    color: #b91c1c; /* darker red */
+    text-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ✅ Active page link highlight (optional) */
+  .nav-link.active {
+    color: #4f46e5;
+    text-shadow: 0 0 6px rgba(79, 70, 229, 0.4);
+  }
+
+  /* ✅ Brand hover effect */
+  h1:hover {
+    text-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+  }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
 
-  <!-- Navbar -->
-  <nav class="bg-white shadow-md p-4 sticky top-0 z-50">
-    <div class="flex items-center justify-between max-w-6xl mx-auto relative">
-      <!-- Left: Title -->
-      <h1 class="text-2xl font-bold text-blue-600">Interns Tracker</h1>
+<body class="font-inter min-h-screen flex flex-col">
 
-      <!-- Center: Navigation -->
-      <div class="hidden md:flex gap-8 absolute left-1/2 transform -translate-x-1/2">
-        <a href="dashboard.html" class="nav-link">Home</a>
-        <a href="manual.html" class="nav-link">Manual Log</a>
-      </div>
+ <!-- ✅ Navbar -->
+<nav class="bg-white shadow-md p-4 sticky top-0 z-50">
+  <div class="flex items-center justify-between max-w-6xl mx-auto relative">
+    <!-- Brand -->
+    <h1 class="text-2xl font-bold text-primary transition duration-300 hover:scale-105 hover:text-secondary">
+      Interns<span class="text-secondary">Tracker</span>
+    </h1>
 
-      <!-- Right: Logout + Mobile Menu Button -->
-      <div class="flex items-center gap-4">
-        <button onclick="logout()" class="nav-link text-red-600 hover:text-red-700 flex items-center gap-1">
-          <i data-feather="log-out"></i> Logout
-        </button>
-        <button id="menuBtn" class="md:hidden text-gray-700 hover:text-blue-600"><i data-feather="menu"></i></button>
-      </div>
+    <!-- Center Links -->
+    <div class="hidden md:flex gap-8 absolute left-1/2 transform -translate-x-1/2">
+      <a href="dashboard.html" class="nav-link">Home</a>
+      <a href="manual.html" class="nav-link">Manual Log</a>
     </div>
 
-    <!-- Mobile Menu (only Home + Manual Log) -->
-    <div id="mobileMenu" class="hidden md:hidden mt-4 space-y-2 px-2 text-center">
-      <a href="dashboard.html" class="block nav-link">Home</a>
-      <a href="manual.html" class="block nav-link">Manual Log</a>
-    </div>
-  </nav>
+    <!-- Right Side -->
+    <div class="flex items-center gap-4">
+      <!-- ✅ Desktop Logout (hidden on mobile) -->
+      <button onclick="logout()" class="hidden md:flex nav-link text-red-600 hover:text-red-700 items-center gap-1">
+        <i data-feather="log-out"></i> Logout
+      </button>
 
-  <!-- Main content -->
-  <main class="flex-grow max-w-5xl mx-auto p-6 space-y-6">
-    <!-- Stats -->
+      <!-- ✅ Hamburger -->
+      <button id="menuBtn" class="md:hidden text-gray-700 hover:text-primary transition duration-300">
+        <i data-feather="menu"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ✅ Mobile Menu -->
+  <div id="mobileMenu" class="hidden md:hidden mt-3 space-y-2 px-3 text-center border-t border-gray-200">
+    <a href="dashboard.html" class="block nav-link">Home</a>
+    <a href="manual.html" class="block nav-link">Manual Log</a>
+
+    <!-- ✅ Mobile-only Logout -->
+    <button 
+      onclick="logout()" 
+      class="block w-full text-red-600 hover:text-red-700 py-1 font-medium transition duration-300 hover:scale-105"
+    >
+      <i data-feather="log-out" class="inline w-4 h-4 mr-1"></i> Logout
+    </button>
+  </div>
+</nav>
+
+  <!-- ✅ Main -->
+  <main class="flex-grow max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Stats Section -->
     <div class="bg-white shadow-md rounded-lg p-6">
       <h2 class="text-lg font-semibold mb-4 text-gray-700">Your Progress</h2>
+
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-        <div class="p-4 bg-blue-50 rounded-lg shadow-sm">
+        <div class="p-4 bg-indigo-50 rounded-lg shadow-sm">
           <p class="text-sm text-gray-500">Total Hours</p>
-          <p id="totalHours" class="text-2xl font-bold text-blue-600">0</p>
+          <p id="totalHours" class="text-2xl font-bold text-primary">0</p>
         </div>
-        <div class="p-4 bg-green-50 rounded-lg shadow-sm">
+        <div class="p-4 bg-purple-50 rounded-lg shadow-sm">
           <p class="text-sm text-gray-500">Sessions</p>
-          <p id="totalSessions" class="text-2xl font-bold text-green-600">0</p>
+          <p id="totalSessions" class="text-2xl font-bold text-secondary">0</p>
         </div>
         <div class="p-4 bg-yellow-50 rounded-lg shadow-sm">
           <p class="text-sm text-gray-500">Goal Progress</p>
           <p id="goalPercent" class="text-2xl font-bold text-yellow-600">0%</p>
         </div>
       </div>
+
       <div class="mt-6">
         <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
-          <div id="goalBar" class="bg-blue-600 h-4 rounded-full transition-all duration-700 ease-out" style="width:0%"></div>
+          <div id="goalBar" class="bg-primary h-4 rounded-full transition-all duration-700 ease-out" style="width:0%"></div>
         </div>
-        <p class="text-sm text-gray-600 mt-2">
-          Goal: <input id="goalTargetInput" type="number" min="1" class="border rounded p-1 w-20 text-center" value="200" onchange="updateGoal()"> hours
+
+        <p class="text-sm text-gray-600 mt-3">
+          🎯 <span class="font-medium">Set your goal below</span> to track your internship progress.
         </p>
+
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <label for="goalTargetInput" class="text-sm font-medium text-gray-700 flex-shrink-0">
+            🎯 Goal:
+          </label>
+
+          <div class="flex items-center gap-2">
+            <input 
+              id="goalTargetInput" 
+              type="number" 
+              min="0"
+              value="0"
+              class="border border-gray-300 rounded-md px-3 py-1 w-24 text-center text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition"
+            >
+            <span class="text-sm text-gray-600">hours</span>
+          </div>
+
+          <button onclick="addGoal()" class="bg-primary text-white text-sm px-4 py-1.5 rounded-md hover:bg-secondary transition">Add Goal</button>
+          <button onclick="resetGoal()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm px-3 py-1.5 rounded-md transition">Reset</button>
+        </div>
       </div>
     </div>
 
-    <!-- Charts -->
-    <div class="bg-white shadow-md rounded-lg p-6 text-center">
-      <div class="mb-4 flex justify-center gap-2">
-        <button onclick="showChart('daily')" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Daily</button>
-        <button onclick="showChart('weekly')" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">Weekly</button>
-        <button onclick="showChart('monthly')" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600">Monthly</button>
-      </div>
-      <div id="dailyChartContainer"><canvas id="dailyChart" height="120"></canvas></div>
-      <div id="weeklyChartContainer" class="hidden"><canvas id="weeklyChart" height="120"></canvas></div>
-      <div id="monthlyChartContainer" class="hidden"><canvas id="monthlyChart" height="120"></canvas></div>
+   <!-- Chart Toggle -->
+<div class="mb-4 flex flex-col sm:flex-row justify-center gap-2">
+  <button onclick="showChart('daily')" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-4 py-2 rounded-lg hover:opacity-90 transition w-full sm:w-auto">Daily</button>
+  <button onclick="showChart('weekly')" class="bg-gradient-to-r from-cyan-500 to-blue-600 text-white px-4 py-2 rounded-lg hover:opacity-90 transition w-full sm:w-auto">Weekly</button>
+  <button onclick="showChart('monthly')" class="bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-4 py-2 rounded-lg hover:opacity-90 transition w-full sm:w-auto">Monthly</button>
+</div>
+
+    <!-- Chart Containers -->
+    <div id="dailyChartContainer" class="w-full overflow-x-auto">
+      <canvas id="dailyChart" height="120"></canvas>
+      <p id="noDailyData" class="hidden text-gray-500 mt-3 text-center">No daily data available yet.</p>
+    </div>
+
+    <div id="weeklyChartContainer" class="hidden w-full overflow-x-auto">
+      <canvas id="weeklyChart" height="120"></canvas>
+      <p id="noWeeklyData" class="hidden text-gray-500 mt-3 text-center">No weekly data available yet.</p>
+    </div>
+
+    <div id="monthlyChartContainer" class="hidden w-full overflow-x-auto">
+      <canvas id="monthlyChart" height="120"></canvas>
+      <p id="noMonthlyData" class="hidden text-gray-500 mt-3 text-center">No monthly data available yet.</p>
     </div>
 
     <!-- Export -->
-    <div class="bg-white shadow-md rounded-lg p-6 text-center flex flex-wrap gap-3 justify-center">
-      <button onclick="downloadReport()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 flex items-center gap-2"><i data-feather="download"></i> CSV</button>
-      <button onclick="downloadPDF()" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 flex items-center gap-2"><i data-feather="file-text"></i> PDF</button>
+    <div class="flex justify-center mt-4">
+      <button onclick="exportToExcel()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition w-full sm:w-auto">
+        Export to Excel
+      </button>
     </div>
   </main>
 
-  <script src="script.js"></script>
+  <!-- ✅ Firebase Dashboard Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+    import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+    const Swal = window.Swal;
+
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBJRXVMCmctwNz7NUcryhEqID5b62mU-XQ",
+  authDomain: "intern-tracker-ddcc6.firebaseapp.com",
+  databaseURL: "https://intern-tracker-ddcc6-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "intern-tracker-ddcc6",
+  storageBucket: "intern-tracker-ddcc6.firebasestorage.app",
+  messagingSenderId: "933618712763",
+  appId: "1:933618712763:web:bafa3c3eb3b6a047a2699e",
+  measurementId: "G-6ELT3KK65X"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.logout = function () {
+      Swal.fire({
+        title: "Logout?",
+        text: "You will be logged out.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, logout"
+      }).then(res => {
+        if (res.isConfirmed) {
+          localStorage.removeItem('loggedInUser');
+          window.location.href = "index.html";
+        }
+      });
+    };
+
+    function getWeekNumber(dateStr) {
+      const date = new Date(dateStr);
+      const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
+      const pastDays = Math.floor((date - firstDayOfYear) / 86400000);
+      return Math.ceil((pastDays + firstDayOfYear.getDay() + 1) / 7);
+    }
+
+    let totalHours = 0;
+    let goal = 0;
+    let username = "";
+
+    // ✅ Add Goal
+    window.addGoal = async function() {
+      const input = parseInt(document.getElementById("goalTargetInput").value) || 0;
+      if (input <= 0) {
+        Swal.fire("Error", "Please enter a valid goal above 0 hours.", "error");
+        return;
+      }
+
+      goal = input;
+
+      if (username) {
+        const goalRef = ref(db, "goals/" + username);
+        await set(goalRef, { goal });
+
+        Swal.fire({
+          icon: "success",
+          title: "Goal Set!",
+          text: `Your new goal is ${goal} hours.`,
+          showConfirmButton: false,
+          timer: 1500
+        });
+      }
+
+      updateGoal();
+    };
+
+    // ✅ Update Progress
+    window.updateGoal = function() {
+      const percent = goal > 0 ? Math.min(100, Math.floor((parseFloat(totalHours) / goal) * 100)) : 0;
+      document.getElementById("goalPercent").textContent = percent + "%";
+      document.getElementById("goalBar").style.width = percent + "%";
+    };
+
+    // ✅ Reset Goal
+    window.resetGoal = async function() {
+      document.getElementById("goalTargetInput").value = 0;
+      goal = 0;
+
+      if (username) {
+        const goalRef = ref(db, "goals/" + username);
+        await set(goalRef, { goal: 0 });
+      }
+
+      updateGoal();
+
+      Swal.fire({
+        icon: "info",
+        title: "Goal Reset",
+        text: "Your goal has been reset to 0 hours.",
+        showConfirmButton: false,
+        timer: 1300
+      });
+    };
+
+    // ✅ Load Dashboard
+    window.addEventListener("load", async () => {
+      username = localStorage.getItem("loggedInUser");
+      if (!username) {
+        Swal.fire("Error", "You must be logged in.", "error").then(() => (window.location.href = "login.html"));
+        return;
+      }
+
+      const sessionsRef = ref(db, "sessions/" + username);
+      const dailyRef = ref(db, "dailyData/" + username);
+      const goalRef = ref(db, "goals/" + username);
+
+      const [sessionsSnap, dailySnap, goalSnap] = await Promise.all([
+        get(sessionsRef),
+        get(dailyRef),
+        get(goalRef)
+      ]);
+
+      // Load saved goal
+      if (goalSnap.exists()) {
+        goal = goalSnap.val().goal || 0;
+        document.getElementById("goalTargetInput").value = goal;
+      }
+
+      if (!sessionsSnap.exists()) {
+        showNoDataMessages(true);
+        updateGoal();
+        return;
+      }
+
+      const sessions = Object.values(sessionsSnap.val());
+      const totalSeconds = sessions.reduce((sum, s) => sum + (s.duration || 0), 0);
+      totalHours = (totalSeconds / 3600).toFixed(2);
+
+      document.getElementById("totalHours").textContent = totalHours;
+      document.getElementById("totalSessions").textContent = sessions.length;
+      updateGoal();
+
+      const dailyData = dailySnap.exists() ? dailySnap.val() : {};
+      if (Object.keys(dailyData).length === 0) {
+        showNoDataMessages(true);
+        return;
+      }
+
+      showNoDataMessages(false);
+      const sortedDates = Object.keys(dailyData).sort();
+      const dailyHours = sortedDates.map(d => (dailyData[d] / 3600).toFixed(2));
+
+      new Chart(document.getElementById("dailyChart"), {
+        type: "bar",
+        data: {
+          labels: sortedDates,
+          datasets: [{ label: "Hours per Day", data: dailyHours, backgroundColor: "#4f46e5" }],
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } },
+      });
+
+      const weekly = {};
+      for (const date in dailyData) {
+        const week = getWeekNumber(date);
+        const year = new Date(date).getFullYear();
+        const label = `${year} - Week ${week}`;
+        weekly[label] = (weekly[label] || 0) + dailyData[date];
+      }
+      const weekLabels = Object.keys(weekly);
+      const weekHours = Object.values(weekly).map(s => (s / 3600).toFixed(2));
+      new Chart(document.getElementById("weeklyChart"), {
+        type: "line",
+        data: {
+          labels: weekLabels,
+          datasets: [{
+            label: "Hours per Week",
+            data: weekHours,
+            borderColor: "#6366f1",
+            backgroundColor: "rgba(99,102,241,0.2)",
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+
+      const monthly = {};
+      for (const date in dailyData) {
+        const d = new Date(date);
+        const month = d.toLocaleString('default', { month: 'short', year: 'numeric' });
+        monthly[month] = (monthly[month] || 0) + dailyData[date];
+      }
+      const monthLabels = Object.keys(monthly);
+      const monthHours = Object.values(monthly).map(s => (s / 3600).toFixed(2));
+      new Chart(document.getElementById("monthlyChart"), {
+        type: "pie",
+        data: {
+          labels: monthLabels,
+          datasets: [{
+            label: "Hours per Month",
+            data: monthHours,
+            backgroundColor: ["#facc15", "#6366f1", "#4f46e5", "#22c55e", "#ef4444", "#14b8a6"]
+          }]
+        },
+        options: { responsive: true }
+      });
+    });
+
+    function showNoDataMessages(show) {
+      document.getElementById("noDailyData").classList.toggle("hidden", !show);
+      document.getElementById("noWeeklyData").classList.toggle("hidden", !show);
+      document.getElementById("noMonthlyData").classList.toggle("hidden", !show);
+    }
+
+    window.showChart = function(type) {
+      document.getElementById("dailyChartContainer").classList.toggle("hidden", type !== "daily");
+      document.getElementById("weeklyChartContainer").classList.toggle("hidden", type !== "weekly");
+      document.getElementById("monthlyChartContainer").classList.toggle("hidden", type !== "monthly");
+    };
+
+
+ // ✅ Export to Excel (with working chart + latest session image)
+window.exportToExcel = async function () {
+  const username = localStorage.getItem("loggedInUser");
+  if (!username) {
+    Swal.fire("Error", "You must be logged in to export data.", "error");
+    return;
+  }
+
+  // 🔹 Determine visible chart
+  let chartCanvas = null;
+  if (!document.getElementById("dailyChartContainer").classList.contains("hidden"))
+    chartCanvas = document.getElementById("dailyChart");
+  else if (!document.getElementById("weeklyChartContainer").classList.contains("hidden"))
+    chartCanvas = document.getElementById("weeklyChart");
+  else
+    chartCanvas = document.getElementById("monthlyChart");
+
+  // 🔹 Fetch user data
+  const dailyRef = ref(db, `dailyData/${username}`);
+  const goalRef = ref(db, `goals/${username}`);
+  const sessionsRef = ref(db, `sessions/${username}`);
+
+  const [dailySnap, goalSnap, sessionsSnap] = await Promise.all([
+    get(dailyRef),
+    get(goalRef),
+    get(sessionsRef)
+  ]);
+
+  if (!dailySnap.exists()) {
+    Swal.fire("No Data", "No progress data found to export.", "info");
+    return;
+  }
+
+  const dailyData = dailySnap.val();
+  const totalSeconds = Object.values(dailyData).reduce((a, b) => a + b, 0);
+  const totalHours = (totalSeconds / 3600).toFixed(2);
+  let goalHours = goalSnap.exists()
+    ? (typeof goalSnap.val() === "object" ? goalSnap.val().goal : goalSnap.val())
+    : "Not set";
+
+  // 🔹 Find latest image
+  let latestImageBase64 = null;
+  if (sessionsSnap.exists()) {
+    const entries = Object.values(sessionsSnap.val());
+    const withImages = entries.filter(e => e.imageData);
+    if (withImages.length > 0) latestImageBase64 = withImages.reverse()[0].imageData;
+  }
+
+  // 🔹 Helper: convert Base64 → ArrayBuffer
+  function base64ToArrayBuffer(base64) {
+    const binary = atob(base64);
+    const len = binary.length;
+    const buffer = new Uint8Array(len);
+    for (let i = 0; i < len; i++) buffer[i] = binary.charCodeAt(i);
+    return buffer;
+  }
+
+  // 🔹 Create workbook
+  const workbook = await XlsxPopulate.fromBlankAsync();
+  const sheet = workbook.sheet(0);
+  sheet.name("Progress Report");
+
+  // ====== HEADER ======
+  sheet.cell("A1").value("INTERN TRACKER REPORT").style({ bold: true, fontSize: 18 });
+  sheet.cell("A3").value("Username:").style("bold", true);
+  sheet.cell("B3").value(username);
+  sheet.cell("A4").value("Goal:").style("bold", true);
+  sheet.cell("B4").value(`${goalHours} hours`);
+  sheet.cell("A5").value("Total Hours Logged:").style("bold", true);
+  sheet.cell("B5").value(`${totalHours} hours`);
+  sheet.cell("A6").value("Date Generated:").style("bold", true);
+  sheet.cell("B6").value(new Date().toLocaleString());
+
+  // ====== TABLE HEADER ======
+  sheet.cell("A9").value("Date").style({ bold: true, border: true, fill: "B8CCE4" });
+  sheet.cell("B9").value("Hours Completed").style({ bold: true, border: true, fill: "B8CCE4" });
+
+  // ====== TABLE DATA ======
+  let row = 10;
+  for (const [date, seconds] of Object.entries(dailyData)) {
+    const hours = (seconds / 3600).toFixed(2);
+    sheet.cell(`A${row}`).value(date).style({ border: true });
+    sheet.cell(`B${row}`).value(hours).style({ border: true });
+    row++;
+  }
+
+  // ====== IMAGE SECTION ======
+  try {
+    // 🟣 Add chart image
+    const chartBase64 = chartCanvas.toDataURL("image/png").split(",")[1];
+    const chartBuffer = base64ToArrayBuffer(chartBase64);
+    await sheet.addImage(chartBuffer, {
+      type: "image/png",
+      position: { type: "oneCellAnchor", from: { col: 4, row: 2 } },
+      width: 400,
+      height: 250
+    });
+  } catch (err) {
+    console.warn("Chart image embed failed:", err);
+  }
+
+  try {
+    // 🟢 Add latest session image (if any)
+    if (latestImageBase64) {
+      const imgBuffer = base64ToArrayBuffer(latestImageBase64.split(",")[1]);
+      await sheet.addImage(imgBuffer, {
+        type: "image/png",
+        position: { type: "oneCellAnchor", from: { col: 4, row: 20 } },
+        width: 150,
+        height: 150
+      });
+    }
+  } catch (err) {
+    console.warn("Session image embed failed:", err);
+  }
+
+  // ====== FORMAT ======
+  sheet.column("A").width(20);
+  sheet.column("B").width(18);
+
+  // ====== DOWNLOAD ======
+  const blob = await workbook.outputAsync();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `Intern_Tracker_Report_${username}.xlsx`;
+  link.click();
+
+  Swal.fire({
+    icon: "success",
+    title: "Exported!",
+    text: "Excel report with chart and image generated successfully!",
+    timer: 2500,
+    showConfirmButton: false
+  });
+};
+
+  </script>
+
+  <!-- ✅ HAMBURGER MENU LOGIC -->
   <script>
     feather.replace();
-    document.getElementById("menuBtn").addEventListener("click", () => {
-      document.getElementById("mobileMenu").classList.toggle("hidden");
-    });
+
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        mobileMenu.classList.toggle("hidden");
+      });
+
+      // 🔹 Close menu when clicking outside
+      window.addEventListener("click", e => {
+        if (!menuBtn.contains(e.target) && !mobileMenu.contains(e.target)) {
+          mobileMenu.classList.add("hidden");
+        }
+      });
+
+      // 🔹 Auto-close menu on link click
+      const links = mobileMenu.querySelectorAll("a");
+      links.forEach(link => link.addEventListener("click", () => {
+        mobileMenu.classList.add("hidden");
+      }));
+    }
   </script>
 </body>
 </html>

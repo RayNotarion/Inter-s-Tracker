@@ -1,88 +1,209 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Interns Tracker – Manual Log</title>
+
+  <!-- Tailwind & Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://unpkg.com/feather-icons"></script>
-  <style>
-    body { background-color: #f9fafb; }
-    .nav-link {
-      @apply text-gray-700 font-medium relative transition duration-300;
-    }
-    .nav-link::after {
-      content: '';
-      @apply absolute left-0 bottom-[-4px] w-0 h-[2px] bg-green-600 transition-all duration-300;
-    }
-    .nav-link:hover {
-      @apply text-green-600;
-    }
-    .nav-link:hover::after {
-      @apply w-full;
-    }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col">
 
-  <!-- Navbar -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: { primary: '#4f46e5', secondary: '#6366f1' },
+        },
+      },
+    };
+  </script>
+
+  <style>
+  body { background-color: #f9fafb; }
+
+  /* ✅ Base link styles */
+  .nav-link {
+    color: #374151;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .nav-link:hover {
+    color: #4f46e5; /* primary */
+    text-shadow: 0 0 6px rgba(79, 70, 229, 0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ✅ Logout button (red version, no underline) */
+  .logout-btn {
+    color: #dc2626;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .logout-btn:hover {
+    color: #b91c1c; /* darker red */
+    text-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ✅ Active page link highlight (optional) */
+  .nav-link.active {
+    color: #4f46e5;
+    text-shadow: 0 0 6px rgba(79, 70, 229, 0.4);
+  }
+
+  /* ✅ Brand hover effect */
+  h1:hover {
+    text-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+  }
+
+  /* ✅ Responsive Improvements */
+  @media (max-width: 768px) {
+    h1 { font-size: 1.4rem; }
+    nav .nav-link { font-size: 0.9rem; }
+    button, input, textarea {
+      font-size: 0.9rem !important;
+    }
+    .p-6 { padding: 1rem !important; }
+    .rounded-lg { border-radius: 0.6rem; }
+    .gap-2 { gap: 0.25rem !important; }
+    i[data-feather] { width: 18px; height: 18px; } /* smaller icons */
+    #uploadBtn, #captureBtn, #closeCamera, #flipCamera {
+      padding: 0.5rem 0.75rem !important;
+      font-size: 0.85rem !important;
+    }
+    #cameraModal video {
+      height: 180px !important;
+    }
+    .flex.items-center.gap-4 { gap: 0.5rem !important; }
+    #mobileMenu a {
+      display: block;
+      padding: 0.4rem;
+    }
+    #entriesList img {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+    }
+    /* ✅ Base link styles */
+  .nav-link {
+    color: #374151;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .nav-link:hover {
+    color: #4f46e5; /* primary */
+    text-shadow: 0 0 6px rgba(79, 70, 229, 0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ✅ Logout button (red version, no underline) */
+  .logout-btn {
+    color: #dc2626;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .logout-btn:hover {
+    color: #b91c1c; /* darker red */
+    text-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ✅ Active page link highlight (optional) */
+  .nav-link.active {
+    color: #4f46e5;
+    text-shadow: 0 0 6px rgba(79, 70, 229, 0.4);
+  }
+
+  /* ✅ Brand hover effect */
+  h1:hover {
+    text-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+  }
+  }
+</style>
+
+</head>
+
+<body class="font-inter min-h-screen flex flex-col">
+
+  <!-- ✅ Navbar -->
   <nav class="bg-white shadow-md p-4 sticky top-0 z-50">
     <div class="flex items-center justify-between max-w-6xl mx-auto relative">
-      <h1 class="text-2xl font-bold text-green-600">Interns Tracker</h1>
+      <!-- Brand -->
+      <h1 class="text-2xl font-bold text-primary">Interns<span class="text-secondary">Tracker</span></h1>
 
-      <!-- Center Nav -->
+      <!-- Center Links -->
       <div class="hidden md:flex gap-8 absolute left-1/2 transform -translate-x-1/2">
         <a href="dashboard.html" class="nav-link">Home</a>
         <a href="manual.html" class="nav-link">Manual Log</a>
       </div>
 
-      <!-- Right -->
+      <!-- Right Side -->
       <div class="flex items-center gap-4">
-        <button onclick="logout()" class="nav-link text-red-600 hover:text-red-700 flex items-center gap-1">
+        <!-- ✅ Desktop Logout (hidden on mobile) -->
+        <button onclick="logout()" class="hidden md:flex nav-link text-red-600 hover:text-red-700 items-center gap-1">
           <i data-feather="log-out"></i> Logout
         </button>
-        <button id="menuBtn" class="md:hidden text-gray-700 hover:text-green-600">
+
+        <!-- ✅ Hamburger -->
+        <button id="menuBtn" class="md:hidden text-gray-700 hover:text-primary">
           <i data-feather="menu"></i>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Menu -->
-    <div id="mobileMenu" class="hidden md:hidden mt-4 space-y-2 px-2 text-center">
+    <!-- ✅ Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden mt-3 space-y-2 px-3 text-center border-t border-gray-200">
       <a href="dashboard.html" class="block nav-link">Home</a>
       <a href="manual.html" class="block nav-link">Manual Log</a>
+
+      <!-- ✅ Mobile-only Logout -->
+      <button 
+        onclick="logout()" 
+        class="block w-full text-red-600 hover:text-red-700 py-1 font-medium"
+      >
+        <i data-feather="log-out" class="inline w-4 h-4 mr-1"></i> Logout
+      </button>
     </div>
   </nav>
 
   <!-- Main -->
   <main class="flex-grow max-w-4xl mx-auto p-6 space-y-6">
+
     <!-- Add Entry -->
     <div class="bg-white shadow-lg rounded-lg p-6">
       <h2 class="text-lg font-semibold mb-4 text-gray-700">Add Manual Entry</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium text-gray-600 mb-1">Date</label>
-          <input id="logDate" type="date" class="w-full border rounded-lg p-2">
+          <input id="logDate" type="date" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-primary">
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-600 mb-1">Hours</label>
-          <input id="logHours" type="number" min="0" placeholder="e.g. 5" class="w-full border rounded-lg p-2">
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-600 mb-1">Minutes</label>
-          <input id="logMinutes" type="number" min="0" max="59" placeholder="e.g. 30" class="w-full border rounded-lg p-2">
+          <input id="logHours" type="number" min="0" placeholder="e.g. 5" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-primary">
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-600 mb-1">Upload Image</label>
-          <input id="logImage" type="file" accept="image/*" class="w-full border rounded-lg p-2">
+          <button id="uploadBtn"
+            class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg flex items-center justify-center gap-2 transition">
+            <i data-feather="camera"></i> Upload or Capture
+          </button>
+          <img id="previewImage" class="hidden mt-3 w-32 h-32 object-cover rounded-lg border" />
         </div>
       </div>
+
       <div class="mt-4">
         <label class="block text-sm font-medium text-gray-600 mb-1">Note</label>
-        <textarea id="logNote" rows="3" placeholder="Write something..." class="w-full border rounded-lg p-3"></textarea>
+        <textarea id="logNote" rows="3" placeholder="Write something..." class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-primary"></textarea>
       </div>
-      <button onclick="saveManualEntry()" class="mt-4 w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 flex items-center justify-center gap-2">
+
+      <button onclick="saveManualEntry()" class="mt-4 w-full bg-primary text-white py-3 rounded-lg hover:bg-secondary flex items-center justify-center gap-2 transition">
         <i data-feather="plus-circle"></i> Save Entry
       </button>
     </div>
@@ -91,22 +212,332 @@
     <div class="bg-white shadow-lg rounded-lg p-6">
       <div class="flex justify-between items-center mb-4">
         <h2 class="text-lg font-semibold text-gray-700">Your Entries</h2>
-        <button onclick="deleteAllEntries()" 
-          class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 flex items-center gap-2">
+        <button onclick="deleteAllEntries()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 flex items-center gap-2">
           <i data-feather="trash-2"></i> Delete All
         </button>
       </div>
       <div id="entriesList" class="space-y-4 max-h-[500px] overflow-y-auto pr-2"></div>
     </div>
-
-    <!-- Export -->
-    <div class="bg-white shadow-lg rounded-lg p-6 text-center flex flex-wrap gap-3 justify-center">
-      <button onclick="downloadReport()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 flex items-center gap-2"><i data-feather="download"></i> CSV</button>
-      <button onclick="downloadPDF()" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 flex items-center gap-2"><i data-feather="file-text"></i> PDF</button>
-    </div>
   </main>
 
-  <script src="script.js"></script>
+  <!-- 🔹 Camera Modal -->
+  <div id="cameraModal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center">
+    <div class="bg-white p-5 rounded-lg shadow-lg text-center relative w-[95%] max-w-md">
+      <h3 class="text-lg font-semibold text-gray-700 mb-3">Camera Preview</h3>
+      <video id="cameraPreview" autoplay playsinline class="w-full h-64 object-cover rounded-lg border mb-3"></video>
+
+      <div class="flex justify-center gap-3">
+        <button id="flipCamera" class="bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600 flex items-center gap-2">
+          <i data-feather="refresh-ccw"></i> Flip
+        </button>
+        <button id="captureBtn" class="bg-primary text-white py-2 px-4 rounded-lg hover:bg-secondary flex items-center gap-2">
+          <i data-feather="camera"></i> Take Photo
+        </button>
+        <button id="closeCamera" class="bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 flex items-center gap-2">
+          <i data-feather="x"></i> Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Firebase Logic -->
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+  import {
+    getDatabase, ref, set, get, push, remove, update, onValue
+  } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+
+  const Swal = window.Swal;
+
+  // 🔹 Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyBJRXVMCmctwNz7NUcryhEqID5b62mU-XQ",
+    authDomain: "intern-tracker-ddcc6.firebaseapp.com",
+    databaseURL: "https://intern-tracker-ddcc6-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "intern-tracker-ddcc6",
+    storageBucket: "intern-tracker-ddcc6.appspot.com",
+    messagingSenderId: "933618712763",
+    appId: "1:933618712763:web:bafa3c3eb3b6a047a2699e",
+    measurementId: "G-6ELT3KK65X"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  let selectedImage = "";
+  let cameraStream = null;
+  let facingMode = "user";
+
+  // ====== DOM Elements ======
+  const uploadBtn = document.getElementById("uploadBtn");
+  const previewImage = document.getElementById("previewImage");
+  const cameraModal = document.getElementById("cameraModal");
+  const cameraPreview = document.getElementById("cameraPreview");
+  const captureBtn = document.getElementById("captureBtn");
+  const closeCamera = document.getElementById("closeCamera");
+  const flipCamera = document.getElementById("flipCamera");
+
+  // ====== Camera ======
+  async function startCamera() {
+    if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
+      cameraPreview.srcObject = cameraStream;
+      cameraModal.classList.remove("hidden");
+    } catch (err) {
+      Swal.fire("Error", "Unable to access camera.", "error");
+    }
+  }
+
+  uploadBtn.addEventListener("click", async () => {
+    const { value: useCamera } = await Swal.fire({
+      title: "Add Image",
+      text: "Use camera or choose a file?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Use Camera",
+      cancelButtonText: "Choose File",
+      reverseButtons: true
+    });
+
+    if (useCamera) startCamera();
+    else {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*";
+      input.onchange = e => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            selectedImage = reader.result;
+            previewImage.src = reader.result;
+            previewImage.classList.remove("hidden");
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+      input.click();
+    }
+  });
+
+  captureBtn.addEventListener("click", () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = cameraPreview.videoWidth;
+    canvas.height = cameraPreview.videoHeight;
+    const ctx = canvas.getContext("2d");
+
+    if (facingMode === "user") {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(cameraPreview, 0, 0, canvas.width, canvas.height);
+
+    selectedImage = canvas.toDataURL("image/png");
+    previewImage.src = selectedImage;
+    previewImage.classList.remove("hidden");
+
+    if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+    cameraModal.classList.add("hidden");
+  });
+
+  flipCamera.addEventListener("click", () => {
+    facingMode = facingMode === "user" ? "environment" : "user";
+    startCamera();
+  });
+
+  closeCamera.addEventListener("click", () => {
+    cameraModal.classList.add("hidden");
+    if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+  });
+
+  // ====== Logout ======
+  window.logout = function () {
+    Swal.fire({
+      title: "Logout?",
+      text: "You will be logged out.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, logout"
+    }).then(res => {
+      if (res.isConfirmed) {
+        localStorage.removeItem("loggedInUser");
+        window.location.href = "index.html";
+      }
+    });
+  };
+
+  // ====== Save Entry ======
+  window.saveManualEntry = async function () {
+    const username = localStorage.getItem("loggedInUser");
+    if (!username) return Swal.fire("Error", "You must be logged in.", "error");
+
+    const hoursInput = document.getElementById("logHours");
+    const noteInput = document.getElementById("logNote");
+    const dateInput = document.getElementById("logDate");
+    const hours = parseInt(hoursInput.value || "0", 10);
+    const duration = hours * 3600;
+    const note = noteInput.value || "No notes";
+    const date = dateInput.value || new Date().toISOString().split("T")[0];
+
+    if (duration <= 0) return Swal.fire("Error", "Please enter valid hours.", "error");
+
+    const newRef = push(ref(db, `sessions/${username}`));
+    await set(newRef, {
+      date,
+      note,
+      duration,
+      imageData: selectedImage || ""
+    });
+    await set(ref(db, `dailyData/${username}/${date}`), duration);
+
+    Swal.fire("Saved!", "Entry added successfully.", "success");
+    dateInput.value = "";
+    hoursInput.value = "";
+    noteInput.value = "";
+    selectedImage = "";
+    previewImage.classList.add("hidden");
+    previewImage.src = "";
+  };
+
+  // ====== Real-time Entries Renderer ======
+  window.renderEntries = function () {
+    const username = localStorage.getItem("loggedInUser");
+    const container = document.getElementById("entriesList");
+    if (!username || !container) return;
+
+    const sessionsRef = ref(db, `sessions/${username}`);
+    onValue(sessionsRef, snapshot => {
+      const deleteAllBtn = document.querySelector('button[onclick="deleteAllEntries()"]');
+      if (!snapshot.exists()) {
+        container.innerHTML = `<p class="text-gray-500 text-center">No entries yet.</p>`;
+        if (deleteAllBtn) deleteAllBtn.classList.add("hidden");
+        return;
+      }
+      if (deleteAllBtn) deleteAllBtn.classList.remove("hidden");
+
+      const sessions = Object.entries(snapshot.val()).map(([id, val]) => ({ id, ...val }));
+      sessions.reverse();
+
+      container.innerHTML = sessions.map(entry => `
+        <div class="border rounded-lg p-4 bg-gray-50 shadow relative">
+          <div class="flex justify-between mb-2">
+            <p class="font-semibold">${entry.date}</p>
+            <span class="text-sm text-green-600">${(entry.duration / 3600).toFixed(2)} hrs</span>
+          </div>
+          <p class="text-gray-600 mb-2">${entry.note}</p>
+          ${entry.imageData ? `<img src="${entry.imageData}" class="w-32 h-32 object-cover rounded-md mb-2 border">` : ""}
+          <div class="absolute bottom-2 right-2 flex gap-2">
+            <button onclick="editEntry('${entry.id}')" class="p-2 bg-blue-100 rounded-full hover:bg-blue-200 text-blue-600">
+              <i data-feather='edit-2'></i>
+            </button>
+            <button onclick="deleteEntry('${entry.id}')" class="p-2 bg-red-100 rounded-full hover:bg-red-200 text-red-600">
+              <i data-feather='trash-2'></i>
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      feather.replace();
+    });
+  };
+
+  // ====== Edit Entry ======
+  window.editEntry = async function (id) {
+    const username = localStorage.getItem("loggedInUser");
+    const entryRef = ref(db, `sessions/${username}/${id}`);
+    const snapshot = await get(entryRef);
+    if (!snapshot.exists()) return;
+
+    const entry = snapshot.val();
+    const hours = Math.floor((entry.duration || 0) / 3600);
+
+    const { value: result } = await Swal.fire({
+      title: "Edit Entry",
+      html: `
+        <input id="editDate" type="date" class="swal2-input" value="${entry.date}">
+        <input id="editHours" type="number" min="0" class="swal2-input" value="${hours}">
+        <textarea id="editNote" class="swal2-textarea">${entry.note}</textarea>
+      `,
+      focusConfirm: false,
+      preConfirm: () => ({
+        date: document.getElementById("editDate").value,
+        hours: parseInt(document.getElementById("editHours").value) || 0,
+        note: document.getElementById("editNote").value
+      })
+    });
+
+    if (result) {
+      const newDuration = result.hours * 3600;
+      await update(entryRef, { date: result.date, duration: newDuration, note: result.note });
+      Swal.fire("Updated!", "Entry updated successfully.", "success");
+    }
+  };
+
+  // ====== Delete Entry ======
+  window.deleteEntry = async function (id) {
+    const username = localStorage.getItem("loggedInUser");
+    const entryRef = ref(db, `sessions/${username}/${id}`);
+    const dailyRef = ref(db, `dailyData/${username}`);
+
+    Swal.fire({
+      title: "Delete this entry?",
+      text: "This will also update your progress.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete"
+    }).then(async res => {
+      if (!res.isConfirmed) return;
+      const snapshot = await get(entryRef);
+      if (snapshot.exists()) {
+        const entry = snapshot.val();
+        const entryDate = entry.date;
+        const entryDuration = entry.duration || 0;
+
+        await remove(entryRef);
+
+        const dailySnapshot = await get(dailyRef);
+        if (dailySnapshot.exists() && dailySnapshot.val()[entryDate]) {
+          let current = dailySnapshot.val()[entryDate];
+          let newVal = current - entryDuration;
+          if (newVal <= 0) await remove(ref(db, `dailyData/${username}/${entryDate}`));
+          else await set(ref(db, `dailyData/${username}/${entryDate}`), newVal);
+        }
+      }
+      Swal.fire("Deleted!", "Entry removed successfully.", "success");
+    });
+  };
+
+  // ====== Delete All ======
+  window.deleteAllEntries = async function () {
+    const username = localStorage.getItem("loggedInUser");
+    Swal.fire({
+      title: "Delete all entries?",
+      text: "This will remove all logs and progress.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete all"
+    }).then(async res => {
+      if (res.isConfirmed) {
+        await remove(ref(db, `sessions/${username}`));
+        await remove(ref(db, `dailyData/${username}`));
+        Swal.fire("Deleted!", "All entries removed.", "success");
+      }
+    });
+  };
+
+  // ====== Init ======
+  window.addEventListener("load", () => {
+    const user = localStorage.getItem("loggedInUser");
+    if (!user) {
+      Swal.fire("Error", "You must be logged in.", "error").then(() => window.location.href = "login.html");
+    } else {
+      renderEntries(); // real-time listener starts
+    }
+  });
+</script>
+
+
   <script>
     feather.replace();
     document.getElementById("menuBtn").addEventListener("click", () => {
